@@ -487,37 +487,16 @@
         return "Rp " + parseAmt(v).toLocaleString("id-ID");
       }
 
-      function validateKelipatan(inputEl, nominal) {
-        if (!Number.isFinite(nominal) || nominal < STEP_NOMINAL) {
-          inputEl.setCustomValidity("Nominal minimal " + rupiah(STEP_NOMINAL) + ".");
-          return false;
-        }
-        if (nominal % STEP_NOMINAL !== 0) {
-          var bawah = Math.floor(nominal / STEP_NOMINAL) * STEP_NOMINAL;
-          var atas = bawah + STEP_NOMINAL;
-          inputEl.setCustomValidity(
-            "Nominal harus kelipatan " + rupiah(STEP_NOMINAL) + ". Terdekat: " + rupiah(bawah) + " atau " + rupiah(atas) + "."
-          );
-          return false;
-        }
-        inputEl.setCustomValidity("");
-        return true;
-      }
-
       function updateAllocationPreview() {
         var bulanAwal = document.getElementById("inputBulan").value;
-        var nominalInput = document.getElementById("inputNominal");
-        var nominal = parseAmt(nominalInput.value);
+        var nominal = parseAmt(document.getElementById("inputNominal").value);
         var box = document.getElementById("allocPreview");
 
         if (!bulanAwal || nominal <= 0) {
-          nominalInput.setCustomValidity("");
           box.style.display = "none";
           box.innerHTML = "";
           return;
         }
-
-        validateKelipatan(nominalInput, nominal);
 
         var startIdx = BULAN_LIST.indexOf(bulanAwal);
         if (startIdx === -1) {
@@ -573,3 +552,22 @@
           shown++;
           var badgeClass = isLunas ? "badge-lunas" : "badge-belum";
           var tung = parseAmt(s.kekurangan);
+          html += '<div class="item-box">' +
+            '<div class="item-top">' +
+            '<span style="font-size:14px;font-weight:600;">' + s.no + '. ' + s.nama + '</span>' +
+            '<span class="' + badgeClass + '">' + stText + '</span>' +
+            '</div>' +
+            '<div class="item-sub">' +
+            '<span>Dibayar: <strong>' + rupiah(s.totalDibayar) + '</strong></span>' +
+            '<span>Tunggakan: <strong class="' + (tung > 0 ? "text-rose" : "") + '">' + rupiah(tung) + '</strong></span>' +
+            '</div>' +
+            '</div>';
+        }
+
+        document.getElementById("studentList").innerHTML = shown > 0
+          ? html
+          : '<p style="font-size:12px;color:#94a3b8;text-align:center;">Data tidak ditemukan.</p>';
+      }
+
+      function fetchCashData() {
+        a
